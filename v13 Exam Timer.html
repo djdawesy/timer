@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Timer System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1600px;
+            aspect-ratio: 16 / 9;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .setup-section {
+            margin-bottom: 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .exam-display {
+            display: none;
+            text-align: center;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .exam-display.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .exam-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .exam-header h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .exam-name {
+            font-size: 1.8em;
+            margin: 20px 0;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .instructions-box {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .instructions-box h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .instructions-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions-box li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .instructions-box li:last-child {
+            border-bottom: none;
+        }
+
+        .timers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .timer-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .timer-label {
+            font-size: 1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-display {
+            font-size: 3.5em;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+
+        .timer-status {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        .reading-time {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .extra-time {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .finished {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                aspect-ratio: auto;
+                min-height: 100vh;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .timer-display {
+                font-size: 2.5em;
+            }
+            
+            .exam-header h2 {
+                font-size: 1.8em;
+            }
+        }
+
+        .fullscreen-mode {
+            padding: 40px;
+        }
+
+        .fullscreen-mode .container {
+            max-width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Setup Section -->
+        <div id="setupSection" class="setup-section">
+            <h1>📝 Exam Timer Setup</h1>
+            
+            <div class="form-group">
+                <label for="examName">Exam Name:</label>
+                <input type="text" id="examName" placeholder="e.g., Mathematics Paper 1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="examDuration">Exam Duration (minutes):</label>
+                <input type="number" id="examDuration" min="1" placeholder="e.g., 60" required>
+            </div>
+
+            <div class="form-group">
+                <label>Exam Instructions:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="calc-allowed" value="Calculators may be used">
+                        <label for="calc-allowed">Calculators may be used</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="calc-not-allowed" value="Calculators are NOT permitted">
+                        <label for="calc-not-allowed">Calculators are NOT permitted</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="answer-paper" value="Answer all questions on the exam paper">
+                        <label for="answer-paper">Answer all questions on the exam paper</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="answer-booklet" value="Answer all questions in the answer booklet provided">
+                        <label for="answer-booklet">Answer all questions in the answer booklet provided</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="show-working" value="Show all working for full marks">
+                        <label for="show-working">Show all working for full marks</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="no-mobile" value="Mobile phones and smart watches must be switched off">
+                        <label for="no-mobile">Mobile phones and smart watches must be switched off</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="silent" value="Remain silent during the examination">
+                        <label for="silent">Remain silent during the examination</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Time Options:</label>
+                <div class="time-options">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="readingTime">
+                        <label for="readingTime">5 minute reading time</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="extraTime10">
+                        <label for="extraTime10">Extra time (+10%)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="extraTime25">
+                        <label for="extraTime25">Extra time (+25%)</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="startExam()">Start Exam</button>
+        </div>
+
+        <!-- Exam Display Section -->
+        <div id="examDisplay" class="exam-display">
+            <div class="exam-header">
+                <h2>🔕 Quiet Please, Exams in Session</h2>
+            </div>
+
+            <div class="exam-name" id="displayExamName"></div>
+
+            <div class="instructions-box">
+                <h3>Instructions to Candidates:</h3>
+                <ul id="instructionsList"></ul>
+            </div>
+
+            <div id="warningMessage" class="warning" style="display: none;"></div>
+
+            <div class="timers-container" id="timersContainer"></div>
+
+            <div class="controls">
+                <button class="btn btn-danger" onclick="stopExam()">Stop Exam</button>
+                <button class="btn btn-secondary" id="pauseBtn" onclick="togglePause()">Pause Timer</button>
+                <button class="btn btn-secondary" onclick="returnToSetup()">Return to Setup</button>
+                <button class="btn btn-secondary" onclick="toggleFullscreen()">Toggle Fullscreen</button>
+            </div>
+        </div>
+
+        <!-- Exam Stopped Section -->
+        <div id="examStopped" class="exam-display">
+            <div class="exam-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h2>⏸️ Exam Stopped</h2>
+            </div>
+
+            <div style="text-align: center; padding: 40px;">
+                <p style="font-size: 1.5em; color: #333; margin-bottom: 40px;">The exam timer has been paused.</p>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="resumeExam()">Resume Exam</button>
+                    <button class="btn btn-danger" onclick="endExam()">End Exam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mainTimer;
+        let readingTimer;
+        let extraTimer10;
+        let extraTimer25;
+        let mainInterval;
+        let readingInterval;
+        let extraInterval10;
+        let extraInterval25;
+        let isPaused = false;
+
+        function startExam() {
+            const examName = document.getElementById('examName').value;
+            const duration = parseInt(document.getElementById('examDuration').value);
+
+            if (!examName || !duration) {
+                alert('Please enter exam name and duration');
+                return;
+            }
+
+            // Get selected instructions
+            const instructions = [];
+            const checkboxes = [
+                document.getElementById('calc-allowed'),
+                document.getElementById('calc-not-allowed'),
+                document.getElementById('answer-paper'),
+                document.getElementById('answer-booklet'),
+                document.getElementById('show-working'),
+                document.getElementById('no-mobile'),
+                document.getElementById('silent')
+            ];
+            
+            checkboxes.forEach(cb => {
+                if (cb && cb.checked && cb.value) {
+                    instructions.push(cb.value);
+                }
+            });
+
+            // Display exam info
+            document.getElementById('displayExamName').textContent = examName;
+            const instructionsList = document.getElementById('instructionsList');
+            instructionsList.innerHTML = '';
+            instructions.forEach(inst => {
+                const li = document.createElement('li');
+                li.textContent = inst;
+                instructionsList.appendChild(li);
+            });
+
+            // Setup timers
+            const timersContainer = document.getElementById('timersContainer');
+            timersContainer.innerHTML = '';
+
+            // Reading time
+            if (document.getElementById('readingTime').checked) {
+                readingTimer = 5 * 60; // 5 minutes in seconds
+                createTimerBox('Reading Time', 'readingTimer', 'reading-time');
+                startReadingTimer();
+            } else {
+                // Start main timer immediately
+                mainTimer = duration * 60;
+                createTimerBox('Main Exam Time', 'mainTimer', 'timer-box');
+                startMainTimer();
+            }
+
+            // Extra time timers
+            if (document.getElementById('extraTime10').checked) {
+                const duration = parseInt(document.getElementById('examDuration').value);
+                extraTimer10 = duration * 60 + Math.round(duration * 0.1 * 60);
+                createTimerBox('Total Time +10%', 'extraTimer10', 'extra-time');
+                startExtraTimer10();
+            }
+
+            if (document.getElementById('extraTime25').checked) {
+                const duration = parseInt(document.getElementById('examDuration').value);
+                extraTimer25 = duration * 60 + Math.round(duration * 0.25 * 60);
+                createTimerBox('Total Time +25%', 'extraTimer25', 'extra-time');
+                startExtraTimer25();
+            }
+
+            // Switch to exam display
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('examDisplay').classList.add('active');
+        }
+
+        function createTimerBox(label, id, className) {
+            const timersContainer = document.getElementById('timersContainer');
+            const timerBox = document.createElement('div');
+            timerBox.className = `timer-box ${className}`;
+            timerBox.innerHTML = `
+                <div class="timer-label">${label}</div>
+                <div class="timer-display" id="${id}">00:00:00</div>
+                <div class="timer-status" id="${id}-status">Ready</div>
+            `;
+            timersContainer.appendChild(timerBox);
+        }
+
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function startReadingTimer() {
+            document.getElementById('readingTimer-status').textContent = 'In Progress';
+            readingInterval = setInterval(() => {
+                if (isPaused) return;
+                
+                if (readingTimer > 0) {
+                    readingTimer--;
+                    document.getElementById('readingTimer').textContent = formatTime(readingTimer);
+                    
+                    if (readingTimer === 60) {
+                        showWarning('Reading time: 1 minute remaining');
+                    }
+                } else {
+                    clearInterval(readingInterval);
+                    document.getElementById('readingTimer-status').textContent = 'Completed';
+                    showWarning('Reading time finished. Main exam time starting now.', 'finished');
+                    
+                    // Start main timer
+                    const duration = parseInt(document.getElementById('examDuration').value);
+                    mainTimer = duration * 60;
+                    createTimerBox('Main Exam Time', 'mainTimer', 'timer-box');
+                    startMainTimer();
+                }
+            }, 1000);
+        }
+
+        function startMainTimer() {
+            document.getElementById('mainTimer-status').textContent = 'In Progress';
+            mainInterval = setInterval(() => {
+                if (isPaused) return;
+                
+                if (mainTimer > 0) {
+                    mainTimer--;
+                    document.getElementById('mainTimer').textContent = formatTime(mainTimer);
+                    
+                    if (mainTimer === 300) {
+                        showWarning('5 minutes remaining');
+                    } else if (mainTimer === 60) {
+                        showWarning('1 minute remaining');
+                    }
+                } else {
+                    clearInterval(mainInterval);
+                    document.getElementById('mainTimer-status').textContent = 'Completed';
+                    showWarning('Main exam time has finished!', 'finished');
+                }
+            }, 1000);
+        }
+
+        function startExtraTimer10() {
+            document.getElementById('extraTimer10-status').textContent = 'In Progress';
+            document.getElementById('extraTimer10').textContent = formatTime(extraTimer10);
+            extraInterval10 = setInterval(() => {
+                if (isPaused) return;
+                
+                if (extraTimer10 > 0) {
+                    extraTimer10--;
+                    document.getElementById('extraTimer10').textContent = formatTime(extraTimer10);
+                    
+                    if (extraTimer10 === 300) {
+                        showWarning('Extra time (10%): 5 minutes remaining');
+                    } else if (extraTimer10 === 60) {
+                        showWarning('Extra time (10%): 1 minute remaining');
+                    }
+                } else {
+                    clearInterval(extraInterval10);
+                    document.getElementById('extraTimer10-status').textContent = 'Completed';
+                    showWarning('Extra time (10%) has finished!', 'finished');
+                }
+            }, 1000);
+        }
+
+        function startExtraTimer25() {
+            document.getElementById('extraTimer25-status').textContent = 'In Progress';
+            document.getElementById('extraTimer25').textContent = formatTime(extraTimer25);
+            extraInterval25 = setInterval(() => {
+                if (isPaused) return;
+                
+                if (extraTimer25 > 0) {
+                    extraTimer25--;
+                    document.getElementById('extraTimer25').textContent = formatTime(extraTimer25);
+                    
+                    if (extraTimer25 === 300) {
+                        showWarning('Extra time (25%): 5 minutes remaining');
+                    } else if (extraTimer25 === 60) {
+                        showWarning('Extra time (25%): 1 minute remaining');
+                    }
+                } else {
+                    clearInterval(extraInterval25);
+                    document.getElementById('extraTimer25-status').textContent = 'Completed';
+                    showWarning('Extra time (25%) has finished!', 'finished');
+                }
+            }, 1000);
+        }
+
+        function showWarning(message, type = 'warning') {
+            const warningDiv = document.getElementById('warningMessage');
+            warningDiv.textContent = message;
+            warningDiv.className = type;
+            warningDiv.style.display = 'block';
+            
+            if (type === 'warning') {
+                setTimeout(() => {
+                    warningDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function stopExam() {
+            // Pause all timers
+            isPaused = true;
+            
+            // Hide exam display and show stopped screen
+            document.getElementById('examDisplay').classList.remove('active');
+            document.getElementById('examStopped').classList.add('active');
+        }
+
+        function resumeExam() {
+            // Resume timers
+            isPaused = false;
+            
+            // Hide stopped screen and show exam display
+            document.getElementById('examStopped').classList.remove('active');
+            document.getElementById('examDisplay').classList.add('active');
+            
+            showWarning('Exam resumed', 'finished');
+        }
+
+        function endExam() {
+            // Clear all intervals
+            clearInterval(mainInterval);
+            clearInterval(readingInterval);
+            clearInterval(extraInterval10);
+            clearInterval(extraInterval25);
+            
+            // Hide stopped screen and show setup
+            document.getElementById('examStopped').classList.remove('active');
+            document.getElementById('setupSection').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('examName').value = '';
+            document.getElementById('examDuration').value = '';
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            
+            // Reset pause state
+            isPaused = false;
+            document.getElementById('pauseBtn').textContent = 'Pause Timer';
+            document.getElementById('pauseBtn').style.background = '#6c757d';
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            const pauseBtn = document.getElementById('pauseBtn');
+            
+            if (isPaused) {
+                pauseBtn.textContent = 'Resume Timer';
+                pauseBtn.style.background = '#28a745';
+                showWarning('Timer paused', 'warning');
+            } else {
+                pauseBtn.textContent = 'Pause Timer';
+                pauseBtn.style.background = '#6c757d';
+                showWarning('Timer resumed', 'finished');
+            }
+        }
+
+        function returnToSetup() {
+            if (confirm('Return to setup? Current exam progress will be lost.')) {
+                // Clear all intervals
+                clearInterval(mainInterval);
+                clearInterval(readingInterval);
+                clearInterval(extraInterval10);
+                clearInterval(extraInterval25);
+                
+                // Hide exam display and show setup
+                document.getElementById('examDisplay').classList.remove('active');
+                document.getElementById('setupSection').style.display = 'block';
+                
+                // Reset pause state
+                isPaused = false;
+                document.getElementById('pauseBtn').textContent = 'Pause Timer';
+                document.getElementById('pauseBtn').style.background = '#6c757d';
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
